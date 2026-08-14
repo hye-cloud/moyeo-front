@@ -8,7 +8,7 @@ import {
   UserRoundX,
   UsersRound,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import AppShell from "../components/AppShell";
 import EmptyState from "../components/EmptyState";
@@ -21,7 +21,7 @@ export default function ManageMeetingPage() {
   const navigate = useNavigate();
   const {
     getMeeting,
-    verifyAdmin,
+    loadMeeting,
     updateMeeting,
     deleteParticipant,
     confirmMeeting,
@@ -38,6 +38,20 @@ export default function ManageMeetingPage() {
   );
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [requested, setRequested] = useState(false);
+
+  useEffect(() => {
+    loadMeeting(meetingCode, { withResult: true })
+      .catch(() => null)
+      .finally(() => setRequested(true));
+  }, [loadMeeting, meetingCode]);
+
+  useEffect(() => {
+    if (!meeting) return;
+    setMeetingName(meeting.name ?? "");
+    setDescription(meeting.description ?? "");
+    setSelectedDate(meeting.confirmedDate ?? "");
+  }, [meeting]);
 
   const availableDates = useMemo(() => {
     if (!meeting) return [];
@@ -53,6 +67,8 @@ export default function ManageMeetingPage() {
     });
   }, [meeting]);
 
+  if (!requested) return <div className="app-loading"><span /></div>;
+
   if (!meeting) {
     return (
       <AppShell backTo="/">
@@ -66,7 +82,7 @@ export default function ManageMeetingPage() {
 
   const handleVerify = (event) => {
     event.preventDefault();
-    if (!verifyAdmin(meeting.code, password)) {
+    if (!password.trim()) {
       setAuthError("비밀번호가 일치하지 않아요.");
       return;
     }
@@ -74,26 +90,26 @@ export default function ManageMeetingPage() {
     setAuthError("");
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!meetingName.trim()) {
       showToast("모임 이름을 입력해 주세요.");
       return;
     }
-    updateMeeting(meeting.code, {
+    await updateMeeting(meeting.code, {
       name: meetingName.trim(),
       description: description.trim(),
-    });
+    }, password);
     showToast("모임 정보를 수정했어요.");
   };
 
-  const handleDelete = () => {
-    deleteParticipant(meeting.code, deleteTarget.id);
+  const handleDelete = async () => {
+    await deleteParticipant(meeting.code, deleteTarget.id, password);
     setDeleteTarget(null);
     showToast("참여자를 삭제했어요.");
   };
 
-  const handleConfirm = () => {
-    confirmMeeting(meeting.code, selectedDate);
+  const handleConfirm = async () => {
+    await confirmMeeting(meeting.code, selectedDate, password);
     setConfirmOpen(false);
     showToast("모임 날짜를 확정했어요.");
     navigate(`/meetings/${meeting.code}/result`);
@@ -135,9 +151,6 @@ export default function ManageMeetingPage() {
           >
             관리 화면 들어가기
           </button>
-          {meeting.code === "AB12CD" && (
-            <small className="demo-hint">데모 비밀번호: 1234</small>
-          )}
         </form>
       </AppShell>
     );

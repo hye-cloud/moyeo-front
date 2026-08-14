@@ -90,12 +90,11 @@ copy .env.example .env
 생성된 `.env`의 기본 내용은 다음과 같습니다.
 
 ```env
-VITE_API_BASE_URL=http://localhost:8080/api
+VITE_API_BASE_URL=https://moyeo-back-production.up.railway.app/api
 ```
 
-현재 프로젝트의 데모 화면은 브라우저 `localStorage`로 동작하므로
-Spring Boot 서버가 없어도 실행할 수 있습니다. 실제 백엔드를 연결할 때
-API 주소를 맞춰 주면 됩니다.
+로컬 Spring Boot 서버를 사용할 때는 값을 `http://localhost:8080/api`로
+변경하세요. Vercel에는 같은 이름의 환경 변수를 등록해야 합니다.
 
 ## 6. 개발 서버 실행
 
@@ -137,11 +136,3 @@ npm install
 Copy-Item .env.example .env
 npm run dev
 ```
-
-## 9. 데모 정보
-
-- 모임 코드: `AB12CD`
-- 관리자 비밀번호: `1234`
-
-메인 화면의 `데모 결과 화면 둘러보기`를 선택하면 백엔드 없이 주요
-기능을 확인할 수 있습니다.

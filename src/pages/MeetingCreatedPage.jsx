@@ -40,7 +40,7 @@ export default function MeetingCreatedPage() {
         <div className="created-meeting-summary">
           <strong>{meeting.name}</strong>
           <span>
-            {meeting.startDate} ~ {meeting.endDate}
+            {meeting.candidateDates?.[0]} ~ {meeting.candidateDates?.at(-1)}
           </span>
         </div>
 

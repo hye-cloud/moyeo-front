@@ -81,14 +81,6 @@ export default function HomePage() {
           </button>
         </form>
         {error && <p className="field-error">{error}</p>}
-        <button
-          type="button"
-          className="demo-link"
-          onClick={() => navigate("/meetings/AB12CD/result")}
-        >
-          데모 결과 화면 둘러보기
-          <ArrowRight size={13} />
-        </button>
       </section>
 
       <section className="benefits" aria-label="모여의 특징">

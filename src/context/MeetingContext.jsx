@@ -1,196 +1,156 @@
-"use client";
-
-import { createContext, useContext, useState } from "react";
-import { DEMO_MEETING } from "../data/demoMeeting";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { meetingApi } from "../api/meetingApi";
 
 const MeetingContext = createContext(null);
-const STORAGE_KEY = "moyeo-demo-meetings";
+const tokenKey = (code) => `moyeo_${code.toUpperCase()}_participantToken`;
 
-const cloneDemo = () => JSON.parse(JSON.stringify(DEMO_MEETING));
-
-const loadMeetings = () => {
-  if (typeof window === "undefined") {
-    return { [DEMO_MEETING.code]: cloneDemo() };
-  }
-
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    return stored
-      ? JSON.parse(stored)
-      : { [DEMO_MEETING.code]: cloneDemo() };
-  } catch {
-    return { [DEMO_MEETING.code]: cloneDemo() };
-  }
+const normalizeMeeting = (data) => {
+  const candidateDates = data.candidateDates ?? [];
+  const dates = candidateDates.map((item) => item.date).sort();
+  return {
+    ...data,
+    code: data.meetingCode,
+    name: data.title,
+    candidateDates,
+    startDate: dates[0] ?? "",
+    endDate: dates.at(-1) ?? "",
+    members: data.members ?? [],
+  };
 };
 
-const makeCode = () =>
-  Math.random().toString(36).slice(2, 8).toUpperCase().padEnd(6, "M");
+const normalizeParticipant = (data, meeting) => ({
+  ...data,
+  id: data.participantId,
+  dates: (data.candidateDateIds ?? []).map(
+    (id) => meeting.candidateDates.find((item) => item.id === id)?.date,
+  ).filter(Boolean),
+});
+
+const mergeResult = (meeting, result) => {
+  const members = new Map();
+  for (const dateResult of result.dateResults ?? []) {
+    for (const participant of dateResult.participants ?? []) {
+      const member = members.get(participant.participantId) ?? {
+        id: participant.participantId,
+        name: participant.name,
+        dates: [],
+      };
+      member.dates.push(dateResult.date);
+      members.set(member.id, member);
+    }
+  }
+  return { ...meeting, members: [...members.values()], result };
+};
 
 export function MeetingProvider({ children }) {
-  const [meetings, setMeetings] = useState(loadMeetings);
+  const [meetings, setMeetings] = useState({});
+  const [myParticipants, setMyParticipants] = useState({});
   const [toast, setToast] = useState("");
+  const [loading, setLoading] = useState({});
 
-  const save = (updater) => {
-    setMeetings((current) => {
-      const next = typeof updater === "function" ? updater(current) : updater;
-
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      }
-
-      return next;
-    });
-  };
-
-  const showToast = (message) => {
+  const showToast = useCallback((message) => {
     setToast(message);
     window.setTimeout(() => setToast(""), 2200);
-  };
+  }, []);
 
-  const getMeeting = (code) => meetings[code?.toUpperCase()] ?? null;
+  const setBusy = (code, value) =>
+    setLoading((current) => ({ ...current, [code]: value }));
 
-  const createMeeting = (payload) => {
-    let code = makeCode();
-    while (meetings[code]) code = makeCode();
-
-    const meeting = {
-      ...payload,
-      code,
-      status: "OPEN",
-      confirmedDate: null,
-      createdAt: new Date().toISOString(),
-      members: [],
-    };
-
-    save((current) => ({ ...current, [code]: meeting }));
-    return meeting;
-  };
-
-  const joinMeeting = (code, { name, dates }) => {
+  const loadMeeting = useCallback(async (code, { withResult = false } = {}) => {
+    if (!code) return null;
     const normalizedCode = code.toUpperCase();
-    const token = crypto.randomUUID();
-    let participant;
+    setBusy(normalizedCode, true);
+    try {
+      const meetingResponse = await meetingApi.getByCode(normalizedCode);
+      let meeting = normalizeMeeting(meetingResponse.data);
+      if (withResult) {
+        const resultResponse = await meetingApi.getResult(normalizedCode);
+        meeting = mergeResult(meeting, resultResponse.data);
+      }
+      setMeetings((current) => ({ ...current, [normalizedCode]: meeting }));
 
-    save((current) => {
-      const meeting = current[normalizedCode];
-      participant = {
-        id: Date.now(),
-        name,
-        dates,
-        token,
-      };
+      const token = window.localStorage.getItem(tokenKey(normalizedCode));
+      if (token) {
+        try {
+          const response = await meetingApi.getMyParticipation(normalizedCode, token);
+          const participant = normalizeParticipant(response.data, meeting);
+          setMyParticipants((current) => ({ ...current, [normalizedCode]: participant }));
+        } catch (error) {
+          if (error.status === 404 || error.status === 403) {
+            window.localStorage.removeItem(tokenKey(normalizedCode));
+          }
+        }
+      }
+      return meeting;
+    } finally {
+      setBusy(normalizedCode, false);
+    }
+  }, []);
 
-      return {
-        ...current,
-        [normalizedCode]: {
-          ...meeting,
-          members: [...meeting.members, participant],
-        },
-      };
+  const createMeeting = async ({ name, description, adminPassword, candidateDates }) => {
+    const response = await meetingApi.create({
+      title: name.trim(), description: description.trim(), adminPassword, candidateDates,
     });
+    return { code: response.data.meetingCode, name, description, candidateDates };
+  };
 
-    window.localStorage.setItem(
-      `moyeo_${normalizedCode}_participantToken`,
-      token,
-    );
+  const joinMeeting = async (code, { name, dates }) => {
+    const meeting = meetings[code.toUpperCase()];
+    const candidateDateIds = dates.map(
+      (date) => meeting.candidateDates.find((item) => item.date === date)?.id,
+    ).filter(Boolean);
+    const response = await meetingApi.participate(code, { name, candidateDateIds });
+    window.localStorage.setItem(tokenKey(code), response.data.participantToken);
+    const participant = { id: response.data.participantId, name, dates, candidateDateIds };
+    setMyParticipants((current) => ({ ...current, [code.toUpperCase()]: participant }));
     return participant;
   };
 
-  const updateMyDates = (code, token, dates) => {
+  const updateMyDates = async (code, name, dates) => {
     const normalizedCode = code.toUpperCase();
-    save((current) => {
-      const meeting = current[normalizedCode];
-      return {
-        ...current,
-        [normalizedCode]: {
-          ...meeting,
-          members: meeting.members.map((member) =>
-            member.token === token ? { ...member, dates } : member,
-          ),
-        },
-      };
+    const meeting = meetings[normalizedCode];
+    const token = window.localStorage.getItem(tokenKey(normalizedCode));
+    const candidateDateIds = dates.map(
+      (date) => meeting.candidateDates.find((item) => item.date === date)?.id,
+    ).filter(Boolean);
+    const response = await meetingApi.updateMyParticipation(code, token, { name, candidateDateIds });
+    const participant = normalizeParticipant(response.data, meeting);
+    setMyParticipants((current) => ({ ...current, [normalizedCode]: participant }));
+    return participant;
+  };
+
+  const updateMeeting = async (code, payload, adminPassword) => {
+    await meetingApi.updateMeeting(code, {
+      title: payload.name.trim(), description: payload.description.trim(), adminPassword,
     });
+    return loadMeeting(code, { withResult: true });
   };
 
-  const verifyAdmin = (code, password) =>
-    getMeeting(code)?.adminPassword === password;
-
-  const updateMeeting = (code, payload) => {
-    const normalizedCode = code.toUpperCase();
-    save((current) => ({
-      ...current,
-      [normalizedCode]: {
-        ...current[normalizedCode],
-        ...payload,
-      },
-    }));
+  const deleteParticipant = async (code, participantId, adminPassword) => {
+    await meetingApi.deleteParticipant(code, participantId, adminPassword);
+    return loadMeeting(code, { withResult: true });
   };
 
-  const deleteParticipant = (code, participantId) => {
-    const normalizedCode = code.toUpperCase();
-    save((current) => {
-      const meeting = current[normalizedCode];
-      return {
-        ...current,
-        [normalizedCode]: {
-          ...meeting,
-          members: meeting.members.filter(
-            (member) => member.id !== participantId,
-          ),
-        },
-      };
-    });
+  const confirmMeeting = async (code, date, adminPassword) => {
+    const meeting = meetings[code.toUpperCase()];
+    const candidateDateId = meeting.candidateDates.find((item) => item.date === date)?.id;
+    await meetingApi.confirmDate(code, candidateDateId, adminPassword);
+    return loadMeeting(code, { withResult: true });
   };
 
-  const confirmMeeting = (code, date) =>
-    updateMeeting(code, { status: "CONFIRMED", confirmedDate: date });
+  const value = useMemo(() => ({
+    meetings, toast, loading, showToast, loadMeeting,
+    getMeeting: (code) => meetings[code?.toUpperCase()] ?? null,
+    getMyParticipant: (code) => myParticipants[code?.toUpperCase()] ?? null,
+    createMeeting, joinMeeting, updateMyDates, updateMeeting,
+    deleteParticipant, confirmMeeting,
+  }), [meetings, myParticipants, toast, loading, showToast, loadMeeting]);
 
-  const getMyParticipant = (code) => {
-    const meeting = getMeeting(code);
-    if (!meeting || typeof window === "undefined") return null;
-
-    const token = window.localStorage.getItem(
-      `moyeo_${meeting.code}_participantToken`,
-    );
-    return meeting.members.find((member) => member.token === token) ?? null;
-  };
-
-  const resetDemo = () => {
-    const next = { [DEMO_MEETING.code]: cloneDemo() };
-    window.localStorage.removeItem(
-      `moyeo_${DEMO_MEETING.code}_participantToken`,
-    );
-    save(next);
-    showToast("데모 데이터가 초기화됐어요.");
-  };
-
-  const value = {
-    meetings,
-    toast,
-    showToast,
-    getMeeting,
-    createMeeting,
-    joinMeeting,
-    updateMyDates,
-    verifyAdmin,
-    updateMeeting,
-    deleteParticipant,
-    confirmMeeting,
-    getMyParticipant,
-    resetDemo,
-  };
-
-  return (
-    <MeetingContext.Provider value={value}>
-      {children}
-    </MeetingContext.Provider>
-  );
+  return <MeetingContext.Provider value={value}>{children}</MeetingContext.Provider>;
 }
 
 export const useMeetings = () => {
   const context = useContext(MeetingContext);
-  if (!context) {
-    throw new Error("useMeetings must be used inside MeetingProvider");
-  }
+  if (!context) throw new Error("useMeetings must be used inside MeetingProvider");
   return context;
 };

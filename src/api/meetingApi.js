@@ -1,37 +1,39 @@
 import apiClient from "./client";
 
+const participantHeaders = (participantToken) => ({
+  "X-Participant-Token": participantToken,
+});
+
 export const meetingApi = {
   create: (payload) => apiClient.post("/meetings", payload),
   getByCode: (meetingCode) => apiClient.get(`/meetings/${meetingCode}`),
+  getResult: (meetingCode) => apiClient.get(`/meetings/${meetingCode}/results`),
+
   participate: (meetingCode, payload) =>
     apiClient.post(`/meetings/${meetingCode}/participants`, payload),
   getMyParticipation: (meetingCode, participantToken) =>
-    apiClient.get(`/meetings/${meetingCode}/me`, {
-      headers: { "X-Participant-Token": participantToken },
+    apiClient.get(`/meetings/${meetingCode}/participants/me`, {
+      headers: participantHeaders(participantToken),
     }),
-  updateMyDates: (meetingCode, participantToken, dates) =>
-    apiClient.patch(
-      `/meetings/${meetingCode}/me/availability`,
-      { dates },
-      { headers: { "X-Participant-Token": participantToken } },
-    ),
-  getResult: (meetingCode) =>
-    apiClient.get(`/meetings/${meetingCode}/results`),
-  verifyAdmin: (meetingCode, password) =>
-    apiClient.post(`/meetings/${meetingCode}/admin/verify`, { password }),
-  updateMeeting: (meetingCode, payload, adminToken) =>
-    apiClient.patch(`/meetings/${meetingCode}`, payload, {
-      headers: { Authorization: `Bearer ${adminToken}` },
+  updateMyParticipation: (meetingCode, participantToken, payload) =>
+    apiClient.patch(`/meetings/${meetingCode}/participants/me`, payload, {
+      headers: participantHeaders(participantToken),
     }),
-  deleteParticipant: (meetingCode, participantId, adminToken) =>
+
+  updateMeeting: (meetingCode, payload) =>
+    apiClient.patch(`/meetings/${meetingCode}/admin`, payload),
+  deleteMeeting: (meetingCode, adminPassword) =>
+    apiClient.delete(`/meetings/${meetingCode}/admin`, {
+      data: { adminPassword },
+    }),
+  deleteParticipant: (meetingCode, participantId, adminPassword) =>
     apiClient.delete(
-      `/meetings/${meetingCode}/participants/${participantId}`,
-      { headers: { Authorization: `Bearer ${adminToken}` } },
+      `/meetings/${meetingCode}/admin/participants/${participantId}`,
+      { data: { adminPassword } },
     ),
-  confirmDate: (meetingCode, date, adminToken) =>
-    apiClient.post(
-      `/meetings/${meetingCode}/confirm`,
-      { date },
-      { headers: { Authorization: `Bearer ${adminToken}` } },
-    ),
+  confirmDate: (meetingCode, candidateDateId, adminPassword) =>
+    apiClient.patch(`/meetings/${meetingCode}/admin/confirmation`, {
+      candidateDateId,
+      adminPassword,
+    }),
 };

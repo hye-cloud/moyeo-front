@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import EmptyState from "../components/EmptyState";
 import AppShell from "../components/AppShell";
@@ -5,8 +6,15 @@ import { useMeetings } from "../context/MeetingContext";
 
 export default function MeetingEntryPage() {
   const { meetingCode } = useParams();
-  const { getMeeting, getMyParticipant } = useMeetings();
+  const { getMeeting, getMyParticipant, loadMeeting } = useMeetings();
   const meeting = getMeeting(meetingCode);
+  const [requested, setRequested] = useState(false);
+
+  useEffect(() => {
+    loadMeeting(meetingCode).catch(() => null).finally(() => setRequested(true));
+  }, [loadMeeting, meetingCode]);
+
+  if (!requested) return <div className="app-loading"><span /></div>;
 
   if (!meeting) {
     return (

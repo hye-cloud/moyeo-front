@@ -1,18 +1,18 @@
 @import url("https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Manrope:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap");
 
 :root {
-  --coral-50: #fff5f1;
-  --coral-100: #ffe7df;
-  --coral-300: #ffb29e;
-  --coral-500: #f77859;
-  --coral-600: #e96041;
-  --ink: #2d2927;
-  --muted: #766d68;
-  --line: #eee7e2;
-  --paper: #fffdfa;
+  --coral-50: #eef8ff;
+  --coral-100: #d9efff;
+  --coral-300: #75c7ff;
+  --coral-500: #168cf5;
+  --coral-600: #0875dc;
+  --ink: #142a3d;
+  --muted: #64798a;
+  --line: #dcebf4;
+  --paper: #f8fcff;
   --white: #ffffff;
-  --green: #438d72;
-  --shadow: 0 18px 60px rgba(78, 54, 43, 0.1);
+  --green: #12bdb3;
+  --shadow: 0 18px 60px rgba(16, 89, 135, 0.11);
 }
 
 * {
@@ -20,15 +20,15 @@
 }
 
 html {
-  background: #f4efeb;
+  background: #edf7fc;
 }
 
 body {
   margin: 0;
   color: var(--ink);
   background:
-    radial-gradient(circle at 50% 0%, rgba(255, 221, 209, 0.78), transparent 34rem),
-    #f4efeb;
+    radial-gradient(circle at 50% 0%, rgba(36, 157, 246, 0.18), transparent 34rem),
+    #edf7fc;
   font-family: "Noto Sans KR", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -68,8 +68,8 @@ button {
   padding: 28px 22px 24px;
   overflow: hidden;
   background:
-    radial-gradient(circle at 100% 12%, rgba(247, 120, 89, 0.15), transparent 15rem),
-    linear-gradient(180deg, #fffaf7 0%, var(--paper) 50%, #fff 100%);
+    radial-gradient(circle at 100% 12%, rgba(18, 189, 179, 0.16), transparent 15rem),
+    linear-gradient(180deg, #f2faff 0%, var(--paper) 50%, #fff 100%);
   box-shadow: var(--shadow);
 }
 
@@ -86,7 +86,7 @@ button {
   right: -54px;
   width: 108px;
   height: 108px;
-  border: 1px solid rgba(247, 120, 89, 0.16);
+  border: 1px solid rgba(22, 140, 245, 0.18);
 }
 
 .landing::after {
@@ -94,7 +94,7 @@ button {
   left: -34px;
   width: 68px;
   height: 68px;
-  background: rgba(255, 218, 203, 0.25);
+  background: rgba(18, 189, 179, 0.12);
 }
 
 .landing__header {
@@ -116,23 +116,58 @@ button {
   width: 39px;
   height: 39px;
   place-items: center;
-  color: var(--white);
-  background: var(--coral-500);
-  border-radius: 13px;
-  box-shadow: 0 8px 18px rgba(247, 120, 89, 0.24);
+  background: linear-gradient(155deg, #168cf5 8%, #119ef0 48%, #12bdb3 100%);
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(11, 132, 224, 0.28);
+}
+
+.brand__mark svg {
+  width: 30px;
+  height: 30px;
+  overflow: visible;
+}
+
+.brand__calendar {
+  fill: rgba(255, 255, 255, 0.18);
+  stroke: var(--white);
+  stroke-width: 2.3;
+}
+
+.brand__calendar-line {
+  fill: none;
+  stroke: var(--white);
+  stroke-linecap: round;
+  stroke-width: 2.3;
+}
+
+.brand__check-tile {
+  fill: #12c5b7;
+}
+
+.brand__check {
+  fill: none;
+  stroke: var(--white);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
 }
 
 .brand__name {
   font-family: "Gowun Dodum", sans-serif;
   font-size: 26px;
   font-weight: 700;
-  letter-spacing: -0.07em;
+  letter-spacing: -0.055em;
 }
 
 .brand--compact .brand__mark {
   width: 33px;
   height: 33px;
   border-radius: 11px;
+}
+
+.brand--compact .brand__mark svg {
+  width: 25px;
+  height: 25px;
 }
 
 .brand--compact .brand__name {
@@ -146,7 +181,7 @@ button {
   padding: 7px 11px;
   color: var(--muted);
   background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(234, 221, 214, 0.8);
+  border: 1px solid rgba(191, 222, 239, 0.85);
   border-radius: 99px;
   font-size: 11px;
   font-weight: 600;
@@ -155,9 +190,9 @@ button {
 .status-pill__dot {
   width: 6px;
   height: 6px;
-  background: #62ad87;
+  background: var(--green);
   border-radius: 50%;
-  box-shadow: 0 0 0 3px rgba(98, 173, 135, 0.13);
+  box-shadow: 0 0 0 3px rgba(18, 189, 179, 0.14);
 }
 
 .hero {
@@ -231,12 +266,12 @@ button {
 .button--primary {
   color: var(--white);
   background: var(--coral-500);
-  box-shadow: 0 12px 24px rgba(247, 120, 89, 0.24);
+  box-shadow: 0 12px 24px rgba(22, 140, 245, 0.24);
 }
 
 .button--primary:hover {
   background: var(--coral-600);
-  box-shadow: 0 14px 27px rgba(247, 120, 89, 0.29);
+  box-shadow: 0 14px 27px rgba(8, 117, 220, 0.28);
 }
 
 .button--large {
@@ -251,9 +286,9 @@ button {
   z-index: 2;
   padding: 21px;
   background: var(--white);
-  border: 1px solid rgba(234, 226, 220, 0.9);
+  border: 1px solid rgba(207, 228, 240, 0.95);
   border-radius: 22px;
-  box-shadow: 0 15px 40px rgba(74, 51, 41, 0.07);
+  box-shadow: 0 15px 40px rgba(28, 99, 143, 0.08);
 }
 
 .join-card__label {
@@ -279,8 +314,8 @@ button {
   height: 48px;
   padding: 0 15px;
   color: var(--ink);
-  background: #fbf8f6;
-  border: 1px solid #eee6e1;
+  background: #f4faff;
+  border: 1px solid #dcebf4;
   border-radius: 13px;
   outline: none;
   font-family: "Manrope", "Noto Sans KR", sans-serif;
@@ -308,19 +343,6 @@ button {
   margin: 9px 2px 0;
   color: #d14f3d;
   font-size: 11px;
-}
-
-.demo-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 13px;
-  padding: 0;
-  color: var(--coral-600);
-  background: transparent;
-  border: 0;
-  font-size: 11px;
-  font-weight: 700;
 }
 
 .benefits {
@@ -360,7 +382,7 @@ button {
 
 .landing__footer {
   padding-top: 38px;
-  color: #aea39c;
+  color: #91a6b5;
   font-family: "Manrope", sans-serif;
   font-size: 9px;
   text-align: center;
@@ -416,7 +438,7 @@ button {
 }
 
 .icon-button--muted {
-  color: #a79c95;
+  color: #8da2b1;
 }
 
 .page-heading {
@@ -464,7 +486,7 @@ button {
 }
 
 .form-label em {
-  color: #aaa09a;
+  color: #91a6b5;
   font-size: 9px;
   font-style: normal;
 }
@@ -500,7 +522,7 @@ button {
   position: absolute;
   right: 4px;
   bottom: -17px;
-  color: #b2a8a2;
+  color: #9bafbd;
   font-family: "Manrope", sans-serif;
   font-size: 9px;
 }
@@ -525,7 +547,7 @@ button {
 .textarea-wrap svg {
   flex: 0 0 auto;
   margin-top: 16px;
-  color: #a69991;
+  color: #8da5b5;
 }
 
 .textarea-wrap textarea {
@@ -542,7 +564,7 @@ button {
 
 .input-with-icon svg {
   flex: 0 0 auto;
-  color: #a69991;
+  color: #8da5b5;
 }
 
 .input-with-icon input {
@@ -569,7 +591,7 @@ button {
 .date-range-fields label span {
   display: block;
   margin-bottom: 3px;
-  color: #9d918a;
+  color: #8299a9;
   font-size: 9px;
 }
 
@@ -586,7 +608,7 @@ button {
 .date-range-fields__line {
   width: 9px;
   height: 1px;
-  background: #cfc4bd;
+  background: #b9cbd6;
 }
 
 .form-help {
@@ -594,7 +616,7 @@ button {
   align-items: center;
   gap: 5px;
   margin: 9px 2px 0;
-  color: #9e938c;
+  color: #879cab;
   font-size: 10px;
   line-height: 1.6;
 }
@@ -604,22 +626,22 @@ button {
   display: flex;
   gap: 11px;
   padding: 15px;
-  color: #7d685d;
-  background: #fff6ec;
-  border: 1px solid #f5dfca;
+  color: #526f82;
+  background: #eff9ff;
+  border: 1px solid #cfe9f8;
   border-radius: 15px;
 }
 
 .notice-box svg,
 .warning-box svg {
   flex: 0 0 auto;
-  color: #d88a50;
+  color: var(--coral-600);
 }
 
 .notice-box strong {
   display: block;
   margin-bottom: 3px;
-  color: #6b5145;
+  color: #315c78;
   font-size: 11px;
 }
 
@@ -643,8 +665,8 @@ button {
 }
 
 .button--dark:disabled {
-  color: #bcb6b1;
-  background: #ece8e5;
+  color: #9aacb8;
+  background: #e5eef3;
   cursor: not-allowed;
 }
 
@@ -662,8 +684,7 @@ button {
   color: #fff;
   background: var(--coral-500);
   border-radius: 23px;
-  box-shadow: 0 13px 28px rgba(247, 120, 89, 0.25);
-  transform: rotate(-3deg);
+  box-shadow: 0 13px 28px rgba(22, 140, 245, 0.25);
 }
 
 .created-page__eyebrow {
@@ -742,13 +763,13 @@ button {
   justify-content: space-between;
   min-width: 0;
   padding: 12px 13px;
-  background: #faf7f5;
+  background: #f2f8fb;
   border-radius: 12px;
 }
 
 .copy-field span {
   overflow: hidden;
-  color: #6e635d;
+  color: #506d80;
   font-family: "Manrope", sans-serif;
   font-size: 9px;
   text-overflow: ellipsis;
@@ -804,7 +825,7 @@ button {
 }
 
 .meeting-intro small {
-  color: #948982;
+  color: #7d94a4;
   font-family: "Manrope", "Noto Sans KR", sans-serif;
   font-size: 9px;
 }
@@ -813,7 +834,7 @@ button {
 .confirmed-badge {
   display: inline-flex;
   padding: 5px 9px;
-  color: #b45b43;
+  color: var(--coral-600);
   background: var(--coral-100);
   border-radius: 99px;
   font-size: 9px;
@@ -821,8 +842,8 @@ button {
 }
 
 .confirmed-badge {
-  color: #34765f;
-  background: #e3f3ed;
+  color: #087f79;
+  background: #dff8f5;
 }
 
 .meeting-tabs {
@@ -830,13 +851,13 @@ button {
   grid-template-columns: repeat(2, 1fr);
   padding: 4px;
   margin-bottom: 27px;
-  background: #f1ece8;
+  background: #eaf4fa;
   border-radius: 14px;
 }
 
 .meeting-tabs button {
   min-height: 40px;
-  color: #90847d;
+  color: #7c92a1;
   background: transparent;
   border: 0;
   border-radius: 11px;
@@ -899,7 +920,7 @@ button {
 }
 
 .participant-input input:disabled {
-  color: #756a64;
+  color: #576f7f;
   background: transparent;
 }
 
@@ -936,13 +957,13 @@ button {
   padding: 0;
   place-items: center;
   color: var(--ink);
-  background: #faf7f5;
+  background: #f2f8fb;
   border: 0;
   border-radius: 10px;
 }
 
 .calendar-card__header button:disabled {
-  color: #d5ceca;
+  color: #c2d1da;
   background: transparent;
   cursor: default;
 }
@@ -955,14 +976,14 @@ button {
 
 .calendar-weekdays {
   padding-bottom: 7px;
-  color: #a79c95;
+  color: #8da2b1;
   font-family: "Manrope", "Noto Sans KR", sans-serif;
   font-size: 9px;
   text-align: center;
 }
 
 .calendar-weekdays span:first-child {
-  color: #d68373;
+  color: #e27777;
 }
 
 .calendar-days {
@@ -988,13 +1009,13 @@ button {
 
 .calendar-day.is-outside,
 .calendar-day.is-disabled {
-  color: #d5ceca;
+  color: #c2d1da;
 }
 
 .calendar-day.is-selected {
   color: #fff;
   background: var(--coral-500);
-  box-shadow: 0 6px 13px rgba(247, 120, 89, 0.24);
+  box-shadow: 0 6px 13px rgba(22, 140, 245, 0.24);
 }
 
 .calendar-day small {
@@ -1009,13 +1030,13 @@ button {
 }
 
 .calendar-card--result .calendar-day.heat-1 {
-  color: #9e5f4e;
-  background: #fff0ea;
+  color: #2174a8;
+  background: #e7f5ff;
 }
 
 .calendar-card--result .calendar-day.heat-2 {
-  color: #8a452f;
-  background: #ffd1c3;
+  color: #075f9c;
+  background: #a9dcff;
 }
 
 .calendar-card--result .calendar-day.heat-3 {
@@ -1056,16 +1077,16 @@ button {
   align-items: center;
   gap: 6px;
   padding: 7px 9px;
-  color: #765347;
+  color: #315c78;
   background: #fff;
-  border: 1px solid #f3d8ce;
+  border: 1px solid #cfe7f5;
   border-radius: 9px;
   font-size: 9px;
 }
 
 .date-chips button span {
   padding: 0;
-  color: #b68c80;
+  color: #78a1b9;
   border: 0;
 }
 
@@ -1089,8 +1110,8 @@ button {
   margin-bottom: 15px;
   background:
     radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.7), transparent 10rem),
-    #eaf7f2;
-  border: 1px solid #d3ebe2;
+    #e6faf8;
+  border: 1px solid #c4eeea;
   border-radius: 20px;
   text-align: center;
 }
@@ -1108,7 +1129,7 @@ button {
 
 .confirmed-hero p {
   margin: 0 0 5px;
-  color: #4f7b6b;
+  color: #16867f;
   font-size: 10px;
   font-weight: 700;
 }
@@ -1121,7 +1142,7 @@ button {
 }
 
 .confirmed-hero small {
-  color: #7b948b;
+  color: #639b97;
   font-size: 9px;
 }
 
@@ -1175,7 +1196,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  color: #665c56;
+  color: #4d697b;
   font-size: 10px;
   font-weight: 700;
 }
@@ -1187,7 +1208,7 @@ button {
 }
 
 .section-title-row > small {
-  color: #9d928b;
+  color: #859aaa;
   font-size: 8px;
 }
 
@@ -1213,8 +1234,8 @@ button {
 }
 
 .ranking-card--1 {
-  background: linear-gradient(105deg, #fff6ed, #fff);
-  border-color: #f3d8c3;
+  background: linear-gradient(105deg, #eaf7ff, #fff);
+  border-color: #c7e6f8;
 }
 
 .ranking-card__rank {
@@ -1244,7 +1265,7 @@ button {
   height: 4px;
   margin-top: 7px;
   overflow: hidden;
-  background: #f1ece9;
+  background: #e8f2f8;
   border-radius: 99px;
 }
 
@@ -1271,7 +1292,7 @@ button {
 .ranking-card > p small {
   display: block;
   margin-top: 2px;
-  color: #a79c95;
+  color: #8da2b1;
 }
 
 .heat-legend {
@@ -1287,11 +1308,11 @@ button {
 }
 
 .heat-legend .heat-1 {
-  background: #fff0ea;
+  background: #e7f5ff;
 }
 
 .heat-legend .heat-2 {
-  background: #ffd1c3;
+  background: #a9dcff;
 }
 
 .heat-legend .heat-3 {
@@ -1300,13 +1321,13 @@ button {
 
 .heat-legend small {
   margin-left: 2px;
-  color: #9d928b;
+  color: #859aaa;
   font-size: 7px;
 }
 
 .calendar-caption {
   margin: 8px 0 0;
-  color: #a0958f;
+  color: #879dab;
   font-size: 8px;
   text-align: center;
 }
@@ -1314,7 +1335,7 @@ button {
 .my-selection {
   padding: 17px;
   background: var(--coral-50);
-  border: 1px solid #f5ded5;
+  border: 1px solid #cde8f7;
   border-radius: 18px;
 }
 
@@ -1340,7 +1361,7 @@ button {
   gap: 4px;
   color: var(--coral-600);
   background: #fff;
-  border: 1px solid #efcfc4;
+  border: 1px solid #bcdff2;
   border-radius: 12px;
   font-size: 10px;
   font-weight: 700;
@@ -1348,7 +1369,7 @@ button {
 
 .token-note {
   margin: 9px 0 0;
-  color: #a58b82;
+  color: #7896a8;
   font-size: 7px;
   text-align: center;
 }
@@ -1360,25 +1381,14 @@ button {
 
 .manage-entry p {
   margin: 8px 0 0;
-  color: #a0958f;
+  color: #879dab;
   font-size: 8px;
-}
-
-.demo-reset {
-  display: block;
-  margin: 22px auto 0;
-  padding: 5px;
-  color: #b0a69f;
-  background: transparent;
-  border: 0;
-  font-size: 8px;
-  text-decoration: underline;
 }
 
 .mini-empty {
   padding: 25px 16px;
-  color: #a0958f;
-  background: #faf7f5;
+  color: #879dab;
+  background: #f2f8fb;
   border-radius: 14px;
   font-size: 10px;
   text-align: center;
@@ -1392,7 +1402,7 @@ button {
   padding: 20px;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(42, 35, 31, 0.42);
+  background: rgba(15, 48, 70, 0.42);
   backdrop-filter: blur(3px);
 }
 
@@ -1430,8 +1440,8 @@ button {
   height: 34px;
   padding: 0;
   place-items: center;
-  color: #938780;
-  background: #f7f3f1;
+  color: #7d94a4;
+  background: #edf5f9;
   border: 0;
   border-radius: 11px;
 }
@@ -1444,7 +1454,7 @@ button {
 
 .member-chip-list span {
   padding: 9px 12px;
-  color: #665953;
+  color: #4e6b7d;
   background: var(--coral-50);
   border-radius: 10px;
   font-size: 10px;
@@ -1453,7 +1463,7 @@ button {
 
 .modal-empty {
   margin: 0;
-  color: #9e938c;
+  color: #879cab;
   font-size: 11px;
 }
 
@@ -1482,13 +1492,6 @@ button {
 
 .admin-gate .submit-button {
   margin-top: 15px;
-}
-
-.demo-hint {
-  display: block;
-  margin-top: 11px;
-  color: #a0958f;
-  font-size: 9px;
 }
 
 .admin-section {
@@ -1550,7 +1553,7 @@ button {
 .confirm-select > span {
   display: block;
   margin-bottom: 6px;
-  color: #837770;
+  color: #667f90;
   font-size: 9px;
   font-weight: 700;
 }
@@ -1574,8 +1577,8 @@ button {
   gap: 9px;
   padding: 12px;
   margin-top: 13px;
-  color: #8e837c;
-  background: #f8f5f3;
+  color: #748b9a;
+  background: #f1f7fa;
   border-radius: 11px;
 }
 
@@ -1607,7 +1610,7 @@ button {
 }
 
 .admin-member-list article:hover {
-  background: #faf7f5;
+  background: #f2f8fb;
 }
 
 .admin-member-list article > span {
@@ -1633,7 +1636,7 @@ button {
 
 .admin-member-list article small {
   margin-top: 2px;
-  color: #9b9089;
+  color: #8298a8;
   font-size: 8px;
 }
 
@@ -1643,7 +1646,7 @@ button {
   height: 32px;
   padding: 0;
   place-items: center;
-  color: #b09288;
+  color: #91a7b5;
   background: transparent;
   border: 0;
   border-radius: 10px;
@@ -1673,8 +1676,8 @@ button {
   align-items: center;
   gap: 11px;
   padding: 15px;
-  color: #477a67;
-  background: #eaf7f2;
+  color: #16867f;
+  background: #e6faf8;
   border-radius: 13px;
 }
 
@@ -1729,8 +1732,8 @@ button {
 
 .danger-modal button:first-child,
 .confirm-modal button:first-child {
-  color: #766b65;
-  background: #f2eeeb;
+  color: #5d7484;
+  background: #eaf2f6;
 }
 
 .danger-modal button:last-child {
@@ -1766,8 +1769,8 @@ button {
   height: 60px;
   margin: 0 auto 17px;
   place-items: center;
-  color: #a99d96;
-  background: #f2eeeb;
+  color: #8ca1af;
+  background: #eaf2f6;
   border-radius: 20px;
 }
 
@@ -1801,7 +1804,7 @@ button {
   justify-content: center;
   gap: 7px;
   color: #fff;
-  background: rgba(45, 41, 39, 0.94);
+  background: rgba(20, 42, 61, 0.96);
   border-radius: 14px;
   box-shadow: 0 14px 35px rgba(27, 21, 18, 0.22);
   font-size: 10px;
@@ -1845,7 +1848,7 @@ button {
   .landing,
   .app-shell {
     min-height: calc(100vh - 68px);
-    border: 1px solid rgba(230, 219, 212, 0.9);
+    border: 1px solid rgba(199, 225, 239, 0.92);
     border-radius: 32px;
   }
 

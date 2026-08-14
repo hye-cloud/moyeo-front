@@ -8,7 +8,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import AppShell from "../components/AppShell";
 import CalendarGrid from "../components/CalendarGrid";
@@ -21,13 +21,24 @@ import { formatDate, formatDateRange, parseDateKey } from "../utils/date";
 export default function ResultPage() {
   const { meetingCode } = useParams();
   const navigate = useNavigate();
-  const { getMeeting, getMyParticipant, showToast, resetDemo } = useMeetings();
+  const { getMeeting, getMyParticipant, showToast, loadMeeting } = useMeetings();
   const meeting = getMeeting(meetingCode);
   const myParticipant = getMyParticipant(meetingCode);
   const [month, setMonth] = useState(
     meeting ? parseDateKey(meeting.startDate) : new Date(),
   );
   const [focusedDate, setFocusedDate] = useState(null);
+  const [requested, setRequested] = useState(false);
+
+  useEffect(() => {
+    loadMeeting(meetingCode, { withResult: true })
+      .catch(() => null)
+      .finally(() => setRequested(true));
+  }, [loadMeeting, meetingCode]);
+
+  useEffect(() => {
+    if (meeting?.startDate) setMonth(parseDateKey(meeting.startDate));
+  }, [meeting?.startDate]);
 
   const availability = (() => {
     if (!meeting) return {};
@@ -49,6 +60,8 @@ export default function ResultPage() {
       return dateA.localeCompare(dateB);
     })
     .slice(0, 3);
+
+  if (!requested) return <div className="app-loading"><span /></div>;
 
   if (!meeting) {
     return (
@@ -232,12 +245,6 @@ export default function ResultPage() {
         </button>
         <p>모임 생성 시 설정한 관리자 비밀번호가 필요해요.</p>
       </section>
-
-      {meeting.code === "AB12CD" && (
-        <button className="demo-reset" type="button" onClick={resetDemo}>
-          데모 데이터 초기화
-        </button>
-      )}
 
       {focusedDate && (
         <Modal

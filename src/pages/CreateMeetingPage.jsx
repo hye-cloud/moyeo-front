@@ -5,6 +5,17 @@ import AppShell from "../components/AppShell";
 import { useMeetings } from "../context/MeetingContext";
 import { getTodayKey, parseDateKey, toDateKey } from "../utils/date";
 
+const makeDateRange = (startDate, endDate) => {
+  const dates = [];
+  const cursor = parseDateKey(startDate);
+  const end = parseDateKey(endDate);
+  while (cursor && end && cursor <= end) {
+    dates.push(toDateKey(cursor));
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return dates;
+};
+
 const initialForm = {
   name: "",
   description: "",
@@ -18,6 +29,7 @@ export default function CreateMeetingPage() {
   const { createMeeting } = useMeetings();
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
 
   const maxEndDate = useMemo(() => {
     const base = parseDateKey(form.startDate);
@@ -48,16 +60,22 @@ export default function CreateMeetingPage() {
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     if (!validate()) return;
 
-    const meeting = createMeeting({
-      ...form,
-      name: form.name.trim(),
-      description: form.description.trim(),
-    });
-    navigate("/meetings/new/complete", { state: { meeting } });
+    setSubmitting(true);
+    try {
+      const meeting = await createMeeting({
+        ...form,
+        candidateDates: makeDateRange(form.startDate, form.endDate),
+      });
+      navigate("/meetings/new/complete", { state: { meeting } });
+    } catch (error) {
+      setErrors({ submit: error.message });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -185,7 +203,8 @@ export default function CreateMeetingPage() {
           </div>
         </div>
 
-        <button className="button button--primary submit-button" type="submit">
+        {errors.submit && <p className="submit-error">{errors.submit}</p>}
+        <button className="button button--primary submit-button" type="submit" disabled={submitting}>
           모임 링크 만들기
         </button>
       </form>

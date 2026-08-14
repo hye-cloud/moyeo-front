@@ -40,6 +40,7 @@ export default function JoinMeetingPage() {
     joinMeeting,
     updateMyDates,
     showToast,
+    loadMeeting,
   } = useMeetings();
 
   const meeting = getMeeting(meetingCode);
@@ -53,6 +54,14 @@ export default function JoinMeetingPage() {
     meeting ? parseDateKey(meeting.startDate) : new Date(),
   );
   const [error, setError] = useState("");
+  const [requested, setRequested] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    loadMeeting(meetingCode)
+      .catch((requestError) => setError(requestError.message))
+      .finally(() => setRequested(true));
+  }, [loadMeeting, meetingCode]);
 
   /*
    * Context 데이터가 첫 렌더링 이후 준비되는 경우에도
@@ -76,6 +85,8 @@ export default function JoinMeetingPage() {
 
     setMonth(parseDateKey(meeting.startDate));
   }, [meeting]);
+
+  if (!requested) return <div className="app-loading"><span /></div>;
 
   if (!meeting) {
     return (
@@ -108,7 +119,7 @@ export default function JoinMeetingPage() {
     setError("");
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const trimmedName = name.trim();
 
     if (!trimmedName) {
@@ -121,11 +132,13 @@ export default function JoinMeetingPage() {
       return;
     }
 
+    setSubmitting(true);
+    try {
     if (myParticipant) {
-      updateMyDates(meeting.code, myParticipant.token, selectedDates);
+      await updateMyDates(meeting.code, myParticipant.name, selectedDates);
       showToast("가능한 날짜를 수정했어요.");
     } else {
-      joinMeeting(meeting.code, {
+      await joinMeeting(meeting.code, {
         name: trimmedName,
         dates: selectedDates,
       });
@@ -133,6 +146,11 @@ export default function JoinMeetingPage() {
     }
 
     navigate(`/meetings/${meeting.code}/result`);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -216,6 +234,7 @@ export default function JoinMeetingPage() {
         <button
           className="button button--primary submit-button"
           type="button"
+          disabled={submitting}
           onClick={handleSubmit}
         >
           <Check size={18} />
